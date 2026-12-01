@@ -292,6 +292,33 @@ class ChannelTest {
   }
 
   @Test
+  fun awaitCompleteHonorsCoroutineContextTimeoutTimeoutWithName() = runTest {
+    val actual =
+      assertFailsWith<AssertionError> {
+        withTurbineTimeout(10.milliseconds) { neverChannel().awaitComplete(name = "never flow") }
+      }
+    assertEquals("No value produced for never flow in 10ms", actual.message)
+  }
+
+  @Test
+  fun awaitErrorHonorsCoroutineContextTimeoutTimeoutWithName() = runTest {
+    val actual =
+      assertFailsWith<AssertionError> {
+        withTurbineTimeout(10.milliseconds) { neverChannel().awaitError(name = "never flow") }
+      }
+    assertEquals("No value produced for never flow in 10ms", actual.message)
+  }
+
+  @Test
+  fun skipItemsHonorsCoroutineContextTimeoutTimeoutWithName() = runTest {
+    val actual =
+      assertFailsWith<AssertionError> {
+        withTurbineTimeout(10.milliseconds) { neverChannel().skipItems(1, name = "never flow") }
+      }
+    assertEquals("No value produced for never flow in 10ms", actual.message)
+  }
+
+  @Test
   fun takeItemButWasCloseThrowsWithName() = withTestScope {
     val actual = assertFailsWith<AssertionError> { emptyChannel().takeItem(name = "empty flow") }
     assertEquals("Expected item for empty flow but found Complete", actual.message)

@@ -10,7 +10,7 @@
 - Removed `macosX64`, `tvosX64`, `watchosArm32`, and `watchosX64` targets which are no longer supported by Kotlin/Native.
 
 ### Fixed
-- Nothing yet!
+- Timeout failures from `awaitComplete`, `awaitError`, and `skipItems` now include the turbine's name in the error message, matching `awaitItem`.
 
 
 ## [1.2.1] - 2025-06-11

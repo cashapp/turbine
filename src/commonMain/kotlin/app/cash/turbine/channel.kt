@@ -195,7 +195,7 @@ public suspend fun <T> ReceiveChannel<T>.awaitItem(name: String? = null): T =
  */
 public suspend fun <T> ReceiveChannel<T>.skipItems(count: Int, name: String? = null) {
   repeat(count) { index ->
-    when (val event = awaitEvent()) {
+    when (val event = awaitEvent(name = name)) {
       Event.Complete,
       is Event.Error -> {
         val cause = (event as? Event.Error)?.throwable
@@ -218,7 +218,7 @@ public suspend fun <T> ReceiveChannel<T>.skipItems(count: Int, name: String? = n
  * @throws AssertionError if the next event was an item or an error.
  */
 public suspend fun <T> ReceiveChannel<T>.awaitComplete(name: String? = null) {
-  val event = awaitEvent()
+  val event = awaitEvent(name = name)
   if (event != Event.Complete) {
     unexpectedEvent(name, event, "complete")
   }
@@ -231,7 +231,7 @@ public suspend fun <T> ReceiveChannel<T>.awaitComplete(name: String? = null) {
  * @throws AssertionError if the next event was an item or completion.
  */
 public suspend fun <T> ReceiveChannel<T>.awaitError(name: String? = null): Throwable {
-  val event = awaitEvent()
+  val event = awaitEvent(name = name)
   return (event as? Event.Error)?.throwable ?: unexpectedEvent(name, event, "error")
 }
 
