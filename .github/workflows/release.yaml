@@ -38,7 +38,7 @@ jobs:
           discussionCategory: Announcements
 
       - name: Deploy docs to website
-        uses: JamesIves/github-pages-deploy-action@releases/v3
+        uses: JamesIves/github-pages-deploy-action@3.7.1
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: site

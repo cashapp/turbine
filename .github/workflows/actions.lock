@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/build.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
-        - 'jamesives/github-pages-deploy-action@releases/v3'
+        - 'jamesives/github-pages-deploy-action@3.7.1'
     '.github/workflows/gradle-wrapper.yaml':
         - 'actions/checkout@v7.0.1'
         - 'gradle/actions@v6.4.1'
@@ -14,7 +14,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'ffurrer2/extract-release-notes@v3.1.0'
-        - 'jamesives/github-pages-deploy-action@releases/v3'
+        - 'jamesives/github-pages-deploy-action@3.7.1'
         - 'ncipollo/release-action@v1.21.0'
     '.github/workflows/verify-actions-lock.yml':
         - 'actions/checkout@v7.0.1'
@@ -45,8 +45,8 @@ dependencies:
         commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
         owner_id: 124156
         repo_id: 743626948
-    'jamesives/github-pages-deploy-action@releases/v3':
-        ref: 'releases/v3'
+    'jamesives/github-pages-deploy-action@3.7.1':
+        ref: '3.7.1'
         commit: 'sha1-132898c54c57c7cc6b80eb3a89968de8fc283505'
         owner_id: 10888441
         repo_id: 173468816
