@@ -167,6 +167,28 @@ class TurbineTest {
   }
 
   @Test
+  fun expectNoEventsFailsRepeatedlyOnUnconsumedComplete() = runTest {
+    val channel = Turbine<Int>()
+    channel.close()
+    repeat(2) {
+      val actual = assertFailsWith<AssertionError> { channel.expectNoEvents() }
+      assertEquals("Expected no events but found Complete", actual.message)
+    }
+    channel.awaitComplete()
+  }
+
+  @Test
+  fun expectNoEventsFailsAfterExpectMostRecentItemOnClosedChannel() = runTest {
+    val channel = Turbine<Int>()
+    channel.add(1)
+    channel.close()
+    assertEquals(1, channel.expectMostRecentItem())
+    val actual = assertFailsWith<AssertionError> { channel.expectNoEvents() }
+    assertEquals("Expected no events but found Complete", actual.message)
+    channel.awaitComplete()
+  }
+
+  @Test
   fun awaitItemEvent() = runTest {
     val item = Any()
     val channel = Turbine<Any>()

@@ -115,10 +115,7 @@ internal class ChannelTurbine<T>(
       override fun tryReceive(): ChannelResult<T> {
         val result = channel.tryReceive()
         val event = result.toEvent()
-        if (event is Event.Error || event is Event.Complete) {
-          ignoreRemainingEvents = true
-          terminalEventReceived = true
-        }
+        if (event is Event.Error || event is Event.Complete) ignoreRemainingEvents = true
 
         return result
       }
@@ -174,18 +171,26 @@ internal class ChannelTurbine<T>(
     collectJob?.cancel()
   }
 
-  override fun takeEvent(): Event<T> = channel.takeEvent(name = name)
+  override fun takeEvent(): Event<T> =
+    channel.takeEvent(name = name).also { if (it.isTerminal) terminalEventReceived = true }
 
   override fun takeItem(): T = channel.takeItem(name = name)
 
-  override fun takeComplete() = channel.takeComplete(name = name)
+  override fun takeComplete() {
+    channel.takeComplete(name = name)
+    terminalEventReceived = true
+  }
 
-  override fun takeError(): Throwable = channel.takeError(name = name)
+  override fun takeError(): Throwable =
+    channel.takeError(name = name).also { terminalEventReceived = true }
 
   private var ignoreTerminalEvents = false
   private var ignoreRemainingEvents = false
 
-  /** True once a terminal event (complete or error) has been received off the channel. */
+  /**
+   * True once a terminal event (complete or error) has been explicitly consumed through an `await*`
+   * or `take*` call. Peeking at the channel (e.g. in [expectNoEvents]) does not set it.
+   */
   private var terminalEventReceived = false
 
   override suspend fun cancelAndIgnoreRemainingEvents() {
