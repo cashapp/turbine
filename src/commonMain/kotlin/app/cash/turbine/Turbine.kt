@@ -132,6 +132,7 @@ internal class ChannelTurbine<T>(
         return channel.receiveCatching().also {
           if (it.toEvent()?.isTerminal == true) {
             ignoreRemainingEvents = true
+            terminalEventReceived = true
           }
         }
       }
@@ -170,16 +171,27 @@ internal class ChannelTurbine<T>(
     collectJob?.cancel()
   }
 
-  override fun takeEvent(): Event<T> = channel.takeEvent(name = name)
+  override fun takeEvent(): Event<T> =
+    channel.takeEvent(name = name).also { if (it.isTerminal) terminalEventReceived = true }
 
   override fun takeItem(): T = channel.takeItem(name = name)
 
-  override fun takeComplete() = channel.takeComplete(name = name)
+  override fun takeComplete() {
+    channel.takeComplete(name = name)
+    terminalEventReceived = true
+  }
 
-  override fun takeError(): Throwable = channel.takeError(name = name)
+  override fun takeError(): Throwable =
+    channel.takeError(name = name).also { terminalEventReceived = true }
 
   private var ignoreTerminalEvents = false
   private var ignoreRemainingEvents = false
+
+  /**
+   * True once a terminal event (complete or error) has been explicitly consumed through an `await*`
+   * or `take*` call. Peeking at the channel (e.g. in [expectNoEvents]) does not set it.
+   */
+  private var terminalEventReceived = false
 
   override suspend fun cancelAndIgnoreRemainingEvents() {
     cancel()
@@ -201,6 +213,11 @@ internal class ChannelTurbine<T>(
   }
 
   override fun expectNoEvents() {
+    // A terminal event that has already been consumed is not an unconsumed event: the caller has
+    // already seen it. A closed channel re-surfaces its terminal event on every read, so reading it
+    // here would spuriously fail. Treat an already-consumed terminal as "no events".
+    // https://github.com/cashapp/turbine/issues/348
+    if (terminalEventReceived) return
     channel.expectNoEvents(name = name)
   }
 
